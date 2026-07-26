@@ -59,7 +59,7 @@ The public commit must exclude:
 - [x] clean public snapshot contains only 208 allowlisted files
 - [x] GitHub account authenticated (`GodSeason`)
 - [x] public repository created at `https://github.com/GodSeason/sharedbrain`
-- [ ] default branch and repository visibility verified
+- [x] default branch `main` and public repository visibility verified
 
 ## Publication model
 
