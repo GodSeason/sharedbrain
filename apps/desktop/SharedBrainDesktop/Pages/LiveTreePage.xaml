@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="SharedBrainDesktop.Pages.LiveTreePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Margin="34,30,34,34" RowSpacing="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="6">
+                <TextBlock Style="{StaticResource PageTitleStyle}" Text="UniBrain" />
+                <TextBlock
+                    Style="{StaticResource PageSubtitleStyle}"
+                    Text="A árvore de processamento do SharedBrain: app autorizado, requisição, ContextPack, bloco, agentes, verificação, resultado e SBR em tempo real." />
+            </StackPanel>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Orientation="Horizontal" Spacing="8">
+                <Button Click="ImportTrace_Click" Content="Importar chat JSON" />
+                <Button Click="Refresh_Click" Content="Atualizar" />
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnSpacing="18">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="330" />
+            </Grid.ColumnDefinitions>
+            <Border Padding="0" Style="{StaticResource CardBorderStyle}">
+                <Grid>
+                    <WebView2
+                        x:Name="UniBrainWebView"
+                        MinHeight="620" />
+                    <Border
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="16"
+                        Padding="10,6"
+                        Background="{ThemeResource LayerFillColorDefaultBrush}"
+                        CornerRadius="8">
+                        <TextBlock FontSize="12" Text="{Binding LiveTreeHeadline}" />
+                    </Border>
+                </Grid>
+            </Border>
+
+            <StackPanel Grid.Column="1" Spacing="14">
+                <Border Style="{StaticResource CardBorderStyle}">
+                    <StackPanel Spacing="12">
+                        <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Snapshot" />
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{Binding LiveTreeRuntimeLabel}" TextWrapping="Wrap" />
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{Binding LiveTreeVendorLabel}" TextWrapping="Wrap" />
+                        <Grid ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock FontSize="22" FontWeight="SemiBold" Text="{Binding Trace.Metrics.Contexts}" />
+                                <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="contextos" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock FontSize="22" FontWeight="SemiBold" Text="{Binding Trace.Metrics.Blocks}" />
+                                <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="blocos" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <InfoBar
+                    IsClosable="False"
+                    IsOpen="True"
+                    Message="Subterminais do UniBrain ficam restritos a worktrees/sandbox reversíveis; produção, pagamentos, permissões, exclusões e segurança exigem aprovação humana."
+                    Severity="Informational"
+                    Title="Autonomia controlada" />
+
+                <Border Style="{StaticResource CardBorderStyle}">
+                    <StackPanel Spacing="10">
+                        <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Nós auditáveis" />
+                        <ListView MaxHeight="360" ItemsSource="{Binding LiveTreeNodes}" SelectionMode="None">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Padding="10,8" ColumnSpacing="10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="94" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="68" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock FontWeight="SemiBold" Text="{Binding KindLabel}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                                        <Button
+                                            Grid.Column="2"
+                                            Click="OpenAudit_Click"
+                                            Content="Abrir"
+                                            IsEnabled="{Binding HasSourceRef}"
+                                            Tag="{Binding SourceRef}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Page>

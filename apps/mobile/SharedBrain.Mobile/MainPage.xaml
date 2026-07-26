@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="SharedBrain.Mobile.MainPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    BackgroundColor="{AppThemeBinding Light=#F5F7FB, Dark=#0B0E14}"
+    Title="SharedBrain">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,28" Spacing="18">
+            <Label FontAttributes="Bold" FontSize="34" Text="Seu SharedBrain, onde você estiver." />
+            <Label
+                FontSize="15"
+                Text="Memória, aprovações, campanhas e processamento permitido pelo sistema operacional."
+                TextColor="{AppThemeBinding Light=#586174, Dark=#AAB2C2}" />
+
+            <Border Padding="18" StrokeShape="RoundRectangle 16">
+                <VerticalStackLayout Spacing="10">
+                    <Label FontAttributes="Bold" FontSize="18" Text="Conectar ao núcleo" />
+                    <Entry Placeholder="http://192.168.1.20:8792" Text="{Binding CoordinatorUrl}" />
+                    <Entry Keyboard="Numeric" MaxLength="6" Placeholder="Código de 6 dígitos" Text="{Binding PairingCode}" />
+                    <Button Command="{Binding ConnectCommand}" Text="Conectar dispositivo" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Border Padding="16" StrokeShape="RoundRectangle 16">
+                    <VerticalStackLayout>
+                        <Label Text="Campanhas" TextColor="{AppThemeBinding Light=#586174, Dark=#AAB2C2}" />
+                        <Label FontAttributes="Bold" FontSize="28" Text="{Binding CampaignCount}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" Padding="16" StrokeShape="RoundRectangle 16">
+                    <VerticalStackLayout>
+                        <Label Text="Nós online" TextColor="{AppThemeBinding Light=#586174, Dark=#AAB2C2}" />
+                        <Label FontAttributes="Bold" FontSize="28" Text="{Binding OnlineNodes}" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <Border Padding="18" StrokeShape="RoundRectangle 16">
+                <VerticalStackLayout Spacing="10">
+                    <Label FontAttributes="Bold" FontSize="18" Text="Processamento neste celular" />
+                    <Picker ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode}" />
+                    <Label
+                        FontSize="13"
+                        Text="{Binding ComputeExplanation}"
+                        TextColor="{AppThemeBinding Light=#586174, Dark=#AAB2C2}" />
+                    <Button Command="{Binding ToggleComputeCommand}" Text="{Binding ComputeActionLabel}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+            <Label Text="{Binding StatusMessage}" TextColor="{StaticResource BrandBlue}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

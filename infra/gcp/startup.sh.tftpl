@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+apt-get update
+apt-get install -y ca-certificates curl git docker.io docker-compose-plugin
+systemctl enable --now docker
+
+id sharedbrain >/dev/null 2>&1 || useradd --create-home --shell /bin/bash sharedbrain
+usermod -aG docker sharedbrain
+install -d -o sharedbrain -g sharedbrain /opt/sharedbrain
+
+gcloud secrets versions access latest \
+  --project="${project_id}" \
+  --secret="sharedbrain-runtime-env" \
+  > /opt/sharedbrain/.env.runtime
+chown sharedbrain:sharedbrain /opt/sharedbrain/.env.runtime
+chmod 600 /opt/sharedbrain/.env.runtime
+
+cat >/etc/systemd/system/sharedbrain.service <<'UNIT'
+[Unit]
+Description=SharedBrain containers
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=sharedbrain
+WorkingDirectory=/opt/sharedbrain/app
+ExecStart=/usr/bin/docker compose -f docker-compose.cloud.yml up -d --build
+ExecStop=/usr/bin/docker compose -f docker-compose.cloud.yml down
+TimeoutStartSec=0
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+echo "Repository checkout is performed by the deployment workflow: ${repository_url}"
+systemctl daemon-reload
+

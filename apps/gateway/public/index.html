@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SharedBrain</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        background: #080d13;
+        color: #e7edf5;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; }
+      header {
+        padding: 18px 24px;
+        border-bottom: 1px solid #25303c;
+        background: #0d131b;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      h1, h2, h3 { margin: 0; }
+      main { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: calc(100vh - 70px); }
+      nav { padding: 18px; border-right: 1px solid #25303c; }
+      section { padding: 22px; }
+      .card { background: #111923; border: 1px solid #283544; border-radius: 12px; padding: 14px; margin: 12px 0; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+      .tabs { display: grid; gap: 7px; margin-top: 16px; }
+      .tab, button, input, textarea, select {
+        border: 1px solid #34465a;
+        border-radius: 8px;
+        background: #0b1118;
+        color: #e7edf5;
+        padding: 10px;
+      }
+      input:not([type="checkbox"]), textarea, select { width: 100%; margin-top: 7px; }
+      textarea { min-height: 100px; resize: vertical; }
+      button, .tab { cursor: pointer; }
+      button { background: #245fa6; border-color: #2f78c9; }
+      button.secondary, .tab { background: #172232; }
+      button.danger { background: #703039; border-color: #a74b58; }
+      .tab.active { background: #245fa6; border-color: #4c91de; }
+      .muted { color: #95a6b8; font-size: 13px; }
+      .status { font-family: ui-monospace, monospace; color: #74d4a0; }
+      .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+      .row button { width: auto; }
+      .pill { display: inline-block; border: 1px solid #3d4f63; border-radius: 999px; padding: 3px 8px; font-size: 12px; }
+      .online, .completed, .delivered, .ready { color: #74d4a0; }
+      .queued, .planning, .review, .capturing { color: #f4c96b; }
+      .executing, .validating, .active { color: #6cb6ff; }
+      .failed, .blocked, .dead, .error, .unavailable { color: #ff8995; }
+      progress { width: 100%; height: 14px; }
+      .view[hidden] { display: none; }
+      pre { white-space: pre-wrap; max-height: 380px; overflow: auto; background: #090f16; padding: 12px; border-radius: 8px; }
+      code { color: #8ec7ff; }
+      @media (max-width: 820px) {
+        main { grid-template-columns: 1fr; }
+        nav { border-right: 0; border-bottom: 1px solid #25303c; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>SharedBrain</h1>
+        <div class="muted">Memória compartilhada, captura contínua e execução auditável</div>
+      </div>
+      <div id="health" class="status">conectando...</div>
+    </header>
+    <main>
+      <nav>
+        <label>Projeto<select id="project"></select></label>
+        <div class="tabs">
+          <button class="tab active" data-view="overview">Visão geral</button>
+          <button class="tab" data-view="captures">Capturas</button>
+          <button class="tab" data-view="tasks">Tarefas</button>
+          <button class="tab" data-view="workflows">Workflows</button>
+          <button class="tab" data-view="graph">Grafo cooperativo</button>
+          <button class="tab" data-view="agents">Agentes</button>
+          <button class="tab" data-view="runs">Execuções</button>
+          <button class="tab" data-view="approvals">Aprovações</button>
+          <button class="tab" data-view="providers">Provedores</button>
+        </div>
+      </nav>
+      <section>
+        <div class="view" id="overview">
+          <h2>Visão geral</h2>
+          <div class="grid">
+            <div class="card"><h3>Automação</h3><div id="policy"></div></div>
+            <div class="card"><h3>Orçamento de hoje</h3><div id="budget"></div></div>
+            <div class="card">
+              <h3>Roteamento</h3>
+              <p><span class="pill">brain-fast</span> triagem e organização</p>
+              <p><span class="pill">brain-deep</span> pesquisa aprofundada</p>
+              <p><span class="pill">brain-code</span> entrega com Codex</p>
+            </div>
+          </div>
+          <div class="card"><h3>Eventos em tempo real</h3><div id="events" class="muted">Aguardando eventos...</div></div>
+        </div>
+
+        <div class="view" id="captures" hidden>
+          <div class="row">
+            <div>
+              <h2>Capturas</h2>
+              <p class="muted">Codex Desktop, Claude Code, OpenCode e conectores HTTP.</p>
+            </div>
+            <button id="backfill">Importar histórico</button>
+          </div>
+          <div id="capture-sources" class="grid"></div>
+          <h2>Sessões recentes</h2>
+          <div id="capture-sessions"></div>
+        </div>
+
+        <div class="view" id="tasks" hidden>
+          <h2>Tarefas</h2>
+          <p class="muted">Tarefas inferidas aparecem para revisão ou execução, conforme confiança e política.</p>
+          <div id="task-list"></div>
+        </div>
+
+        <div class="view" id="workflows" hidden>
+          <h2>Workflows</h2>
+          <div id="workflow-list"></div>
+        </div>
+
+        <div class="view" id="graph" hidden>
+          <div class="row">
+            <div>
+              <h2>Grafo cooperativo</h2>
+              <p class="muted">DAGs, dependencias e resultados por projeto.</p>
+            </div>
+            <button id="reclassify-backlog">Reclassificar backlog</button>
+          </div>
+          <div id="graph-list"></div>
+        </div>
+
+        <div class="view" id="agents" hidden>
+          <h2>Agentes e coordenador</h2>
+          <div id="coordinator-list"></div>
+          <div id="terminal-list"></div>
+        </div>
+
+        <div class="view" id="runs" hidden>
+          <h2>Execução manual</h2>
+          <div class="card">
+            <label>Agente
+              <select id="agent"><option value="codex">Codex</option><option value="system">Prévia local</option></select>
+            </label>
+            <label>Solicitação<textarea id="prompt"></textarea></label>
+            <button id="run">Executar manualmente</button>
+          </div>
+          <h2>Execuções recentes</h2>
+          <div id="run-list"></div>
+          <div id="run-detail"></div>
+        </div>
+
+        <div class="view" id="approvals" hidden>
+          <h2>Aprovações humanas</h2>
+          <div id="approval-list"></div>
+        </div>
+
+        <div class="view" id="providers" hidden>
+          <h2>Provedores</h2>
+          <div class="grid">
+            <div class="card">
+              <h3>DeepSeek</h3>
+              <div id="credential-status" class="muted">Não configurado</div>
+              <label>API key<input id="deepseek-key" type="password" autocomplete="off" /></label>
+              <div class="row">
+                <button id="save-key">Criptografar com DPAPI</button>
+                <button class="secondary" id="test-key">Testar</button>
+                <button class="danger" id="delete-key">Remover</button>
+              </div>
+            </div>
+            <div class="card">
+              <h3>Política do projeto</h3>
+              <label><input id="automation-enabled" type="checkbox" /> Automação habilitada</label>
+              <label><input id="graph-enabled" type="checkbox" /> Cooperação por grafo habilitada</label>
+              <label>Checks, um por linha<textarea id="checks"></textarea></label>
+              <label><input id="auto-merge" type="checkbox" /> Merge automático após checks</label>
+              <button id="save-policy">Salvar política</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script type="module">
+      const headers = { "content-type": "application/json", "x-sharedbrain-user": "local-admin" };
+      let selectedProject = "sharedbrain";
+      let eventSource;
+      const $ = (id) => document.getElementById(id);
+      const escapeHtml = (value) => String(value ?? "")
+        .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;").replaceAll("'", "&#039;");
+      const money = (value) => `$${Number(value ?? 0).toFixed(4)}`;
+      const date = (value) => value ? new Date(value).toLocaleString("pt-BR") : "";
+
+      async function api(route, options = {}) {
+        const response = await fetch(route, { ...options, headers: { ...headers, ...(options.headers || {}) } });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || response.statusText);
+        return payload;
+      }
+
+      function notify(message) {
+        $("health").textContent = message;
+        setTimeout(loadHealth, 2500);
+      }
+
+      async function loadHealth() {
+        const health = await api("/health");
+        const lite = health.litellm?.online ? "LiteLLM online" : "LiteLLM offline";
+        const voice = health.voicetree?.online ? "UniBrain bridge online" : "UniBrain bridge offline";
+        $("health").textContent = `online · ${health.storage} · ${lite} · ${voice}`;
+      }
+
+      async function loadProjects() {
+        const { projects } = await api("/api/projects");
+        $("project").innerHTML = projects.map((project) =>
+          `<option value="${escapeHtml(project.id)}">${escapeHtml(project.name)}</option>`).join("");
+        if (!projects.some((project) => project.id === selectedProject)) selectedProject = projects[0]?.id;
+        $("project").value = selectedProject;
+      }
+
+      async function loadPolicy() {
+        const { policy } = await api(`/api/automation/policies?project_id=${encodeURIComponent(selectedProject)}`);
+        $("automation-enabled").checked = policy.enabled === true;
+        $("graph-enabled").checked = policy.graph_enabled === true;
+        $("auto-merge").checked = policy.auto_merge !== false;
+        $("checks").value = (policy.checks || []).join("\n");
+        $("policy").innerHTML = `
+          <p><span class="pill ${policy.enabled ? "online" : "blocked"}">${policy.enabled ? "habilitada" : "desabilitada"}</span></p>
+          <p class="muted">Confiança alta executa; média vai para revisão.</p>`;
+      }
+
+      async function loadUsage() {
+        const { summary } = await api(`/api/usage?project_id=${encodeURIComponent(selectedProject)}`);
+        const used = summary.spent_usd + summary.reserved_usd;
+        $("budget").innerHTML = `<p>Gasto: <strong>${money(summary.spent_usd)}</strong></p>
+          <p>Reservado: <strong>${money(summary.reserved_usd)}</strong></p>
+          <progress value="${used}" max="${summary.limit_usd}"></progress>
+          <p class="muted">${money(used)} de ${money(summary.limit_usd)}</p>`;
+      }
+
+      async function loadCaptures() {
+        const [{ sources }, { sessions }] = await Promise.all([
+          api("/api/capture/sources"),
+          api(`/api/capture/sessions?project_id=${encodeURIComponent(selectedProject)}&limit=100`)
+        ]);
+        $("capture-sources").innerHTML = sources.length ? sources.map((source) => `
+          <div class="card">
+            <div class="row"><strong>${escapeHtml(source.name)}</strong>
+              <span class="pill ${escapeHtml(source.status)}">${escapeHtml(source.status)}</span></div>
+            <p class="muted">Último sinal: ${escapeHtml(date(source.last_seen_at))}</p>
+            <p class="muted">Sessões no último scan: ${escapeHtml(source.cursor?.last_batch_count ?? 0)} · novas mensagens: ${escapeHtml(source.cursor?.last_turn_count ?? 0)}</p>
+            ${source.error ? `<pre>${escapeHtml(source.error)}</pre>` : ""}
+          </div>`).join("") : `<div class="card muted">A ponte ainda não reportou fontes.</div>`;
+        $("capture-sessions").innerHTML = sessions.length ? sessions.map((session) => `
+          <div class="card">
+            <div class="row">
+              <strong>${escapeHtml(session.title || session.external_session_id)}</strong>
+              <span><span class="pill">${escapeHtml(session.source)}</span>
+              <span class="pill ${escapeHtml(session.status)}">${escapeHtml(session.status)}</span></span>
+            </div>
+            <p class="muted">${escapeHtml(session.cwd)} · ${escapeHtml(date(session.last_message_at))}</p>
+            <p>${session.parent_capture_session_id ? `Filha de <code>${escapeHtml(session.parent_capture_session_id)}</code>` : "Sessão principal"}
+              ${session.historical ? " · histórico importado" : " · captura contínua"}</p>
+            <span class="muted">${escapeHtml(session.run_id)}</span>
+          </div>`).join("") : `<div class="card muted">Nenhuma sessão capturada neste projeto.</div>`;
+      }
+
+      async function loadTasks() {
+        const { tasks } = await api(`/api/tasks?project_id=${encodeURIComponent(selectedProject)}`);
+        $("task-list").innerHTML = tasks.length ? tasks.map((task) => `<div class="card">
+          <div class="row"><strong>${escapeHtml(task.title)}</strong><span class="pill ${escapeHtml(task.status)}">${escapeHtml(task.status)}</span></div>
+          <p>${escapeHtml(task.description || "").slice(0, 420)}</p>
+          <div class="muted">${task.confidence != null ? `confiança ${Number(task.confidence).toFixed(2)} · ` : ""}${escapeHtml(task.source_path || task.id)}</div>
+        </div>`).join("") : `<div class="card muted">Nenhuma tarefa.</div>`;
+      }
+
+      async function loadWorkflows() {
+        const { workflows } = await api(`/api/workflows?project_id=${encodeURIComponent(selectedProject)}`);
+        $("workflow-list").innerHTML = workflows.length ? workflows.map((workflow) => `<div class="card">
+          <div class="row"><strong>${escapeHtml(workflow.title)}</strong><span class="pill ${escapeHtml(workflow.status)}">${escapeHtml(workflow.status)}</span></div>
+          <p class="muted">${escapeHtml(workflow.pipeline || "classificação pendente")} · ${money(workflow.cost_usd)}</p>
+          ${workflow.error ? `<pre>${escapeHtml(workflow.error)}</pre>` : ""}
+          <div class="row"><span class="muted">${escapeHtml(workflow.id)}</span><span>
+            <button class="secondary workflow-action" data-action="retry" data-id="${escapeHtml(workflow.id)}">Repetir</button>
+            <button class="danger workflow-action" data-action="cancel" data-id="${escapeHtml(workflow.id)}">Cancelar</button>
+          </span></div>
+        </div>`).join("") : `<div class="card muted">Nenhum workflow.</div>`;
+        document.querySelectorAll(".workflow-action").forEach((button) => button.addEventListener("click", async () => {
+          await api(`/api/workflows/${button.dataset.id}/${button.dataset.action}`, { method: "POST", body: "{}" });
+          await loadWorkflows();
+        }));
+      }
+
+      async function loadGraph() {
+        const [{ workflows = [] }, coordinatorPayload = {}] = await Promise.all([
+          api(`/api/graph-workflows?project_id=${encodeURIComponent(selectedProject)}`),
+          api(`/api/project-coordinators?project_id=${encodeURIComponent(selectedProject)}`)
+        ]);
+        const coordinators = coordinatorPayload.coordinators || [];
+        $("graph-list").innerHTML = workflows.length ? workflows.map((graph) => {
+          const workflow = graph.workflow || {};
+          const nodes = graph.nodes || [];
+          const complete = nodes.filter((node) => ["delivered", "completed"].includes(node.status)).length;
+          return `<div class="card">
+            <div class="row"><strong>${escapeHtml(workflow.title)}</strong><span class="pill ${escapeHtml(workflow.status)}">${escapeHtml(workflow.status)}</span></div>
+            <p class="muted">${complete}/${nodes.length} nos concluidos · ${money(workflow.cost_usd)}</p>
+            <div>${nodes.map((node) => `<span class="pill ${escapeHtml(node.status)}">${escapeHtml(node.title)}: ${escapeHtml(node.status)}</span>`).join(" ")}</div>
+          </div>`;
+        }).join("") : `<div class="card muted">Nenhum DAG cooperativo.</div>`;
+        $("coordinator-list").innerHTML = coordinators.length ? coordinators.map((coordinator) => `<div class="card">
+          <div class="row"><strong>${escapeHtml(coordinator.project_id)}</strong><span class="pill">${escapeHtml(coordinator.status)}</span></div>
+          <p class="muted">Thread: ${escapeHtml(coordinator.codex_thread_id || "sera criada no primeiro handoff")}</p>
+        </div>`).join("") : `<div class="card muted">Nenhum coordenador registrado.</div>`;
+        const terminals = workflows.flatMap((graph) => graph.terminals || []);
+        $("terminal-list").innerHTML = terminals.length ? terminals.map((terminal) => `<div class="card">
+          <div class="row"><strong>${escapeHtml(terminal.title || terminal.agent)}</strong><span class="pill ${escapeHtml(terminal.status)}">${escapeHtml(terminal.status)}</span></div>
+          <p class="muted">${escapeHtml(terminal.agent)} · ${escapeHtml(terminal.terminal_id || "aguardando terminal")}</p>
+        </div>`).join("") : `<div class="card muted">Nenhum terminal de agente.</div>`;
+      }
+
+      async function loadRuns() {
+        const { runs } = await api(`/api/runs?project_id=${encodeURIComponent(selectedProject)}`);
+        $("run-list").innerHTML = runs.length ? runs.slice(0, 100).map((run) => `<div class="card" data-run="${escapeHtml(run.id)}">
+          <div class="row"><strong>${escapeHtml(run.agent)} · ${escapeHtml(run.model)}</strong><span class="pill ${escapeHtml(run.status)}">${escapeHtml(run.status)}</span></div>
+          <p>${escapeHtml(run.prompt || "").slice(0, 260)}</p>
+          ${run.capture_source ? `<span class="pill">${escapeHtml(run.capture_source)}</span>` : ""}
+        </div>`).join("") : `<div class="card muted">Nenhuma execução.</div>`;
+        document.querySelectorAll("[data-run]").forEach((element) => element.addEventListener("click", () => showRun(element.dataset.run)));
+      }
+
+      async function showRun(id) {
+        const { run, turns } = await api(`/api/runs/${encodeURIComponent(id)}`);
+        $("run-detail").innerHTML = `<div class="card"><strong>${escapeHtml(run.id)}</strong>
+          ${turns.map((turn) => `<h3>${escapeHtml(turn.role)} · ${escapeHtml(turn.model || turn.agent || "")}</h3><pre>${escapeHtml(turn.content)}</pre>`).join("")}</div>`;
+      }
+
+      async function loadApprovals() {
+        const { approvals } = await api(`/api/approvals?project_id=${encodeURIComponent(selectedProject)}`);
+        $("approval-list").innerHTML = approvals.length ? approvals.map((approval) => `<div class="card">
+          <div class="row"><strong>${escapeHtml(approval.action)}</strong><span class="pill ${escapeHtml(approval.status)}">${escapeHtml(approval.status)}</span></div>
+          <pre>${escapeHtml(JSON.stringify(approval.payload, null, 2))}</pre>
+        </div>`).join("") : `<div class="card muted">Nenhuma aprovação pendente.</div>`;
+      }
+
+      async function loadCredentials() {
+        const { credentials } = await api("/api/provider-credentials");
+        const deepseek = credentials.find((row) => row.provider === "deepseek");
+        $("credential-status").textContent = deepseek ? `Configurado via ${deepseek.storage}; final ${deepseek.last_four}` : "Não configurado";
+      }
+
+      function connectEvents() {
+        eventSource?.close();
+        eventSource = new EventSource(`/api/events?project_id=${encodeURIComponent(selectedProject)}`);
+        for (const name of [
+          "automation.triggered", "workflow.state_changed", "budget.warning", "budget.blocked",
+          "delivery.completed", "run.completed", "run.failed", "capture.session_discovered",
+          "capture.turn_archived", "capture.task_candidate_created", "capture.failed",
+          "capture.source_health_changed", "graph.task_promoted", "graph.plan_created",
+          "agent.spawned", "agent.progress", "agent.completed", "context.refined",
+          "coordinator.handoff", "workflow.delivered"
+        ]) {
+          eventSource.addEventListener(name, (event) => {
+            const payload = JSON.parse(event.data);
+            $("events").insertAdjacentHTML("afterbegin",
+              `<p><strong>${escapeHtml(payload.type)}</strong> <span class="muted">${escapeHtml(date(payload.created_at))}</span></p>`);
+            loadAll();
+          });
+        }
+      }
+
+      async function loadAll() {
+        await Promise.all([
+          loadPolicy(), loadUsage(), loadCaptures(), loadTasks(), loadWorkflows(),
+          loadGraph(), loadRuns(), loadApprovals(), loadCredentials()
+        ]);
+      }
+
+      document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((item) => item.classList.toggle("active", item === tab));
+        document.querySelectorAll(".view").forEach((view) => view.hidden = view.id !== tab.dataset.view);
+      }));
+
+      $("project").addEventListener("change", async (event) => {
+        selectedProject = event.target.value;
+        await loadAll();
+        connectEvents();
+      });
+      $("backfill").addEventListener("click", async () => {
+        await api("/api/capture/backfill", { method: "POST", body: "{}" });
+        notify("Backfill solicitado");
+      });
+      $("reclassify-backlog").addEventListener("click", async () => {
+        const result = await api("/api/graph-workflows/backlog/reclassify", {
+          method: "POST",
+          body: JSON.stringify({ project_id: selectedProject })
+        });
+        notify(`${result.queued || 0} tarefas historicas enfileiradas`);
+        await loadGraph();
+      });
+      $("run").addEventListener("click", async () => {
+        const prompt = $("prompt").value.trim();
+        if (!prompt) return;
+        await api("/api/runs", { method: "POST", body: JSON.stringify({ project_id: selectedProject, agent: $("agent").value, prompt }) });
+        $("prompt").value = "";
+        await loadRuns();
+      });
+      $("save-policy").addEventListener("click", async () => {
+        await api("/api/automation/policies", { method: "PUT", body: JSON.stringify({
+          project_id: selectedProject,
+          enabled: $("automation-enabled").checked,
+          graph_enabled: $("graph-enabled").checked,
+          checks: $("checks").value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean),
+          auto_merge: $("auto-merge").checked
+        }) });
+        notify("Política salva");
+        await loadPolicy();
+      });
+      $("save-key").addEventListener("click", async () => {
+        const apiKey = $("deepseek-key").value.trim();
+        if (!apiKey) return;
+        await api("/api/provider-credentials", { method: "POST", body: JSON.stringify({ provider: "deepseek", api_key: apiKey, confirm: true }) });
+        $("deepseek-key").value = "";
+        notify("Chave criptografada");
+        await loadCredentials();
+      });
+      $("test-key").addEventListener("click", async () => {
+        try {
+          const result = await api("/api/provider-credentials/test", { method: "POST", body: JSON.stringify({ provider: "deepseek" }) });
+          notify(`DeepSeek OK: ${result.models.join(", ")}`);
+        } catch (error) { notify(error.message); }
+      });
+      $("delete-key").addEventListener("click", async () => {
+        await api("/api/provider-credentials/deepseek", { method: "DELETE", body: JSON.stringify({ confirm: true }) });
+        notify("Chave removida");
+        await loadCredentials();
+      });
+
+      await loadHealth();
+      await loadProjects();
+      await loadAll();
+      connectEvents();
+      setInterval(() => loadCaptures().catch(() => {}), 5000);
+    </script>
+  </body>
+</html>

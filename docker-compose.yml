@@ -1,0 +1,48 @@
+services:
+  gateway:
+    build: .
+    command: ["node", "apps/gateway/server.mjs"]
+    env_file:
+      - .env.local
+    environment:
+      SHAREDBRAIN_ROOT: /data
+      SHAREDBRAIN_HOST: 0.0.0.0
+      SHAREDBRAIN_PORT: 8787
+      LITELLM_BASE_URL: http://litellm:4000/v1
+    volumes:
+      - ./:/data
+    ports:
+      - "127.0.0.1:8787:8787"
+    restart: unless-stopped
+
+  worker:
+    build: .
+    command: ["node", "apps/worker/worker.mjs"]
+    env_file:
+      - .env.local
+    environment:
+      SHAREDBRAIN_ROOT: /data
+      LITELLM_BASE_URL: http://litellm:4000/v1
+    volumes:
+      - ./:/data
+    restart: unless-stopped
+
+  watcher:
+    build: .
+    command: ["node", "apps/orchestrator/watcher.mjs"]
+    env_file:
+      - .env.local
+    environment:
+      SHAREDBRAIN_ROOT: /data
+    volumes:
+      - ./:/data
+    restart: unless-stopped
+
+  litellm:
+    image: ghcr.io/berriai/litellm:main-stable
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    env_file:
+      - .env.local
+    volumes:
+      - ./infra/litellm/config.yaml:/app/config.yaml:ro
+    restart: unless-stopped

@@ -1,0 +1,18 @@
+id: project-slug
+name: Project Name
+classification: internal
+status: active
+code_repositories: []
+context_repository: pending
+default_model: gpt-5.4
+allowed_providers:
+  - litellm
+budget:
+  per_run_usd: 10
+  per_day_usd: 50
+deployment:
+  production_automatic: false
+  critical_actions_require_approval: true
+  health_url:
+  rollback_required: true
+

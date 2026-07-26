@@ -1,0 +1,44 @@
+{
+  "name": "sharedbrain",
+  "version": "0.2.2",
+  "description": "Persistent, local-first AI workspace with auditable memory, context compilation, model routing, and long-running refinement.",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "ai",
+    "agents",
+    "context-engine",
+    "local-first",
+    "memory",
+    "winui"
+  ],
+  "scripts": {
+    "bootstrap": "node apps/cli/brain.mjs bootstrap",
+    "dev": "node apps/gateway/server.mjs",
+    "worker": "node apps/worker/worker.mjs",
+    "watcher": "node apps/orchestrator/watcher.mjs",
+    "capture": "node apps/capture/bridge.mjs",
+    "capture:install": "node scripts/install-capture-connectors.mjs",
+    "litellm:install": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/install-litellm.ps1",
+    "mcp": "node apps/mcp/server.mjs",
+    "sandbox": "node apps/sandbox/server.mjs",
+    "sandbox:serve": "node apps/sandbox/server.mjs",
+    "sandbox:demo": "node apps/sandbox/cli.mjs demo",
+    "sandbox:status": "node apps/sandbox/cli.mjs status",
+    "live": "node apps/live/server.mjs",
+    "node-agent": "node apps/node-agent/agent.mjs",
+    "test:evolution": "node --test test/evolution.test.mjs",
+    "doctor": "node apps/cli/brain.mjs doctor",
+    "index": "node scripts/index-projects.mjs",
+    "sync": "node apps/cli/brain.mjs sync",
+    "test": "node --test test/*.mjs",
+    "check": "node --check apps/gateway/server.mjs && node --check apps/worker/worker.mjs && node --check apps/orchestrator/watcher.mjs && node --check apps/capture/bridge.mjs && node --check apps/cli/brain.mjs && node --check apps/mcp/server.mjs && node --check apps/sandbox/server.mjs && node --check apps/sandbox/cli.mjs && node --check apps/live/server.mjs && node --check apps/live/rpc.mjs && node --check apps/node-agent/agent.mjs && node --check packages/core/src/graph-orchestrator.mjs && node --check packages/core/src/coordinator-service.mjs && node --check packages/core/src/model-registry.mjs && node --check packages/core/src/voicetree-client.mjs && node --check packages/core/src/sharedbrain-voicetree-bridge.mjs && node --check packages/core/src/capture-service.mjs && node --check packages/core/src/policy.mjs && node --check packages/core/src/sandbox-config.mjs && node --check packages/core/src/sandbox-executor.mjs && node --check packages/core/src/sandbox-platform.mjs && node --check packages/core/src/sandbox-rewards.mjs && node --check packages/core/src/live-config.mjs && node --check packages/core/src/local-model-catalog.mjs && node --check packages/core/src/cloud-models.mjs && node --check packages/core/src/chat-service.mjs && node --check packages/core/src/compute-scheduler.mjs && node --check packages/core/src/context-engine.mjs && node --check packages/core/src/useful-work-ledger.mjs && node --check packages/core/src/solution-factory.mjs && node --check packages/core/src/live-platform.mjs"
+  },
+  "bin": {
+    "brain": "./apps/cli/brain.mjs"
+  }
+}

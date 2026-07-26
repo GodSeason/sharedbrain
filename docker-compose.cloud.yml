@@ -1,0 +1,62 @@
+services:
+  gateway:
+    build: .
+    command: ["node", "apps/gateway/server.mjs"]
+    env_file: [".env.runtime"]
+    environment:
+      SHAREDBRAIN_ROOT: /data
+      SHAREDBRAIN_HOST: 0.0.0.0
+      SHAREDBRAIN_PORT: 8787
+      SHAREDBRAIN_STORAGE_DRIVER: supabase
+      LITELLM_BASE_URL: http://litellm:4000/v1
+    volumes:
+      - sharedbrain-data:/data
+    networks: [brain]
+    restart: unless-stopped
+
+  worker:
+    build: .
+    command: ["node", "apps/worker/worker.mjs"]
+    env_file: [".env.runtime"]
+    environment:
+      SHAREDBRAIN_ROOT: /data
+      SHAREDBRAIN_STORAGE_DRIVER: supabase
+      LITELLM_BASE_URL: http://litellm:4000/v1
+    volumes:
+      - sharedbrain-data:/data
+    networks: [brain]
+    restart: unless-stopped
+
+  watcher:
+    build: .
+    command: ["node", "apps/orchestrator/watcher.mjs"]
+    env_file: [".env.runtime"]
+    environment:
+      SHAREDBRAIN_ROOT: /data
+      SHAREDBRAIN_STORAGE_DRIVER: supabase
+    volumes:
+      - sharedbrain-data:/data
+    networks: [brain]
+    restart: unless-stopped
+
+  litellm:
+    image: ghcr.io/berriai/litellm:main-stable
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    env_file: [".env.runtime"]
+    volumes:
+      - ./infra/litellm/config.yaml:/app/config.yaml:ro
+    networks: [brain]
+    restart: unless-stopped
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: ["tunnel", "--no-autoupdate", "run"]
+    env_file: [".env.runtime"]
+    networks: [brain]
+    restart: unless-stopped
+
+networks:
+  brain:
+
+volumes:
+  sharedbrain-data:

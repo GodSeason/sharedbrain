@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SharedBrain UniBrain</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111f;
+      --panel: rgba(11, 22, 39, .68);
+      --line: rgba(91, 169, 255, .34);
+      --text: #eaf3ff;
+      --muted: #8ea3bd;
+      --blue: #48a8ff;
+      --violet: #755bf2;
+      --green: #3ab570;
+      --orange: #ff9f43;
+      --red: #ff6674;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(72, 168, 255, .16), transparent 32%),
+        radial-gradient(circle at 70% 22%, rgba(117, 91, 242, .18), transparent 26%),
+        linear-gradient(145deg, #050a13, var(--bg));
+      color: var(--text);
+      font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    }
+
+    #stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .grid-line {
+      stroke: rgba(255,255,255,.035);
+      stroke-width: 1;
+    }
+
+    .edge {
+      stroke: var(--line);
+      stroke-width: 1.4;
+      fill: none;
+      stroke-linecap: round;
+      marker-end: url(#arrow);
+    }
+
+    .packet {
+      fill: var(--blue);
+      filter: drop-shadow(0 0 7px rgba(72,168,255,.9));
+    }
+
+    .node-card {
+      cursor: pointer;
+      filter: drop-shadow(0 20px 35px rgba(0,0,0,.28));
+    }
+
+    .node-card rect {
+      rx: 14;
+      stroke: rgba(255,255,255,.16);
+      stroke-width: 1;
+    }
+
+    .node-card text {
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .kind {
+      font-size: 10px;
+      fill: rgba(234,243,255,.74);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .title {
+      font-size: 13px;
+      font-weight: 650;
+      fill: var(--text);
+    }
+
+    .subtitle {
+      font-size: 10.5px;
+      fill: var(--muted);
+    }
+
+    .halo {
+      fill: none;
+      stroke: rgba(72,168,255,.16);
+      stroke-width: 1;
+      stroke-dasharray: 4 10;
+      animation: breathe 3.2s ease-in-out infinite alternate;
+      transform-origin: center;
+    }
+
+    .empty {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      text-align: center;
+      padding: 40px;
+    }
+
+    .empty strong {
+      display: block;
+      color: var(--text);
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .legend {
+      position: absolute;
+      left: 18px;
+      bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-width: calc(100% - 36px);
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .legend span {
+      padding: 6px 9px;
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 999px;
+      backdrop-filter: blur(18px);
+    }
+
+    @keyframes breathe {
+      from { opacity: .38; transform: scale(.98); }
+      to { opacity: .9; transform: scale(1.03); }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <svg id="graph" role="img" aria-label="UniBrain graph"></svg>
+    <div id="empty" class="empty">
+      <div>
+        <strong>Aguardando contexto autorizado</strong>
+        Ative o SharedBrain ou importe um chat JSON para ver app → contexto → bloco → worker → verificação → SBR.
+      </div>
+    </div>
+    <div class="legend">
+      <span>app autorizado</span>
+      <span>ContextPack</span>
+      <span>bloco/tarefa</span>
+      <span>agentes</span>
+      <span>recibo/verificação</span>
+      <span>SBR</span>
+    </div>
+  </div>
+
+  <script>
+    const svg = document.getElementById("graph");
+    const empty = document.getElementById("empty");
+    let snapshot = { nodes: [], edges: [], metrics: {} };
+    let frame = 0;
+
+    const colors = {
+      core: ["#245caa", "#48a8ff"],
+      runtime: ["#5f46aa", "#755bf2"],
+      source: ["#28707e", "#3cc7d8"],
+      capture_session: ["#2a6294", "#48a8ff"],
+      request: ["#2a6294", "#48a8ff"],
+      response: ["#2a6294", "#48a8ff"],
+      data_object: ["#4a5fac", "#6f84ff"],
+      memory: ["#4a5fac", "#6f84ff"],
+      context: ["#4a5fac", "#8aa0ff"],
+      task: ["#6652ae", "#9b7cff"],
+      campaign: ["#6652ae", "#9b7cff"],
+      agent: ["#6652ae", "#b890ff"],
+      block: ["#965f24", "#ff9f43"],
+      job: ["#965f24", "#ffb45f"],
+      compute_node: ["#307c5c", "#3ab570"],
+      result: ["#488456", "#5ed97e"],
+      verification: ["#488456", "#5ed97e"],
+      receipt: ["#488456", "#5ed97e"],
+      reward_block: ["#7c6c2a", "#ffd166"]
+    };
+
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[c]));
+    }
+
+    function short(value, length = 34) {
+      const text = String(value ?? "").trim();
+      return text.length > length ? `${text.slice(0, length - 1)}…` : text;
+    }
+
+    function layout(nodes) {
+      const width = svg.clientWidth || 900;
+      const height = svg.clientHeight || 620;
+      const grouped = new Map();
+      for (const node of nodes) {
+        const level = Math.max(0, Math.min(8, Math.round(Number(node.X ?? 0) / 220)));
+        if (!grouped.has(level)) grouped.set(level, []);
+        grouped.get(level).push(node);
+      }
+      const levels = [...grouped.keys()].sort((a, b) => a - b);
+      const maxLevel = Math.max(1, levels.length - 1);
+      for (const [levelIndex, level] of levels.entries()) {
+        const lane = grouped.get(level);
+        const x = 100 + levelIndex * Math.max(150, (width - 220) / maxLevel);
+        const spacing = Math.min(104, Math.max(78, (height - 170) / Math.max(1, lane.length)));
+        const start = height / 2 - spacing * (lane.length - 1) / 2;
+        lane.forEach((node, index) => {
+          node._x = x + Math.sin((index + frame / 90) * .7) * 10;
+          node._y = start + index * spacing + Math.cos((levelIndex + frame / 120) * .6) * 8;
+          node._w = 146;
+          node._h = 58;
+        });
+      }
+    }
+
+    function render() {
+      frame += 1;
+      const nodes = [...(snapshot.nodes || [])];
+      const edges = snapshot.edges || [];
+      empty.style.display = nodes.length ? "none" : "grid";
+      layout(nodes);
+      const byId = new Map(nodes.map(node => [node.Id, node]));
+      const width = svg.clientWidth || 900;
+      const height = svg.clientHeight || 620;
+      const grid = [];
+      for (let x = 0; x <= width; x += 58) {
+        grid.push(`<line class="grid-line" x1="${x}" y1="0" x2="${x}" y2="${height}" />`);
+      }
+      for (let y = 0; y <= height; y += 58) {
+        grid.push(`<line class="grid-line" x1="0" y1="${y}" x2="${width}" y2="${y}" />`);
+      }
+
+      const edgeMarkup = edges.map(edge => {
+        const a = byId.get(edge.From);
+        const b = byId.get(edge.To);
+        if (!a || !b) return "";
+        const x1 = a._x + a._w;
+        const y1 = a._y + a._h / 2;
+        const x2 = b._x;
+        const y2 = b._y + b._h / 2;
+        const mx = (x1 + x2) / 2;
+        return `<path class="edge" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" />`;
+      }).join("");
+
+      const packetMarkup = edges.slice(0, 18).map((edge, index) => {
+        const a = byId.get(edge.From);
+        const b = byId.get(edge.To);
+        if (!a || !b) return "";
+        const t = ((frame * 0.008) + index * 0.061) % 1;
+        const x = (a._x + a._w) * (1 - t) + b._x * t;
+        const y = (a._y + a._h / 2) * (1 - t) + (b._y + b._h / 2) * t;
+        return `<circle class="packet" cx="${x}" cy="${y}" r="3.4" />`;
+      }).join("");
+
+      const nodeMarkup = nodes.map(node => {
+        const palette = colors[node.Kind] || ["#485268", "#7f8aa3"];
+        const sourceRef = esc(node.SourceRef || "");
+        return `
+          <g class="node-card" tabindex="0" data-source-ref="${sourceRef}" transform="translate(${node._x}, ${node._y})">
+            <rect width="${node._w}" height="${node._h}" fill="url(#grad-${esc(node.Id)})"></rect>
+            <text class="kind" x="12" y="17">${esc(short(node.KindLabel || node.Kind, 18))}</text>
+            <text class="title" x="12" y="35">${esc(short(node.Title, 22))}</text>
+            <text class="subtitle" x="12" y="50">${esc(short(node.Subtitle || node.Status, 24))}</text>
+          </g>
+          <defs>
+            <linearGradient id="grad-${esc(node.Id)}" x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0" stop-color="${palette[0]}" stop-opacity=".88"></stop>
+              <stop offset="1" stop-color="${palette[1]}" stop-opacity=".92"></stop>
+            </linearGradient>
+          </defs>`;
+      }).join("");
+
+      svg.innerHTML = `
+        <defs>
+          <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,6 L9,3 z" fill="rgba(91,169,255,.38)"></path>
+          </marker>
+        </defs>
+        ${grid.join("")}
+        <ellipse class="halo" cx="${width / 2}" cy="${height / 2}" rx="${Math.max(180, width * .32)}" ry="${Math.max(130, height * .28)}"></ellipse>
+        <ellipse class="halo" cx="${width / 2}" cy="${height / 2}" rx="${Math.max(250, width * .42)}" ry="${Math.max(160, height * .36)}"></ellipse>
+        ${edgeMarkup}
+        ${packetMarkup}
+        ${nodeMarkup}`;
+
+      svg.querySelectorAll(".node-card").forEach(group => {
+        group.addEventListener("click", () => openAudit(group.dataset.sourceRef));
+        group.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") openAudit(group.dataset.sourceRef);
+        });
+      });
+      requestAnimationFrame(render);
+    }
+
+    function openAudit(sourceRef) {
+      if (!sourceRef) return;
+      if (window.chrome?.webview) {
+        window.chrome.webview.postMessage({ type: "openAudit", sourceRef });
+      }
+    }
+
+    if (window.chrome?.webview) {
+      window.chrome.webview.addEventListener("message", event => {
+        const data = event.data || {};
+        if (data.type === "unibrain.snapshot") {
+          snapshot = data;
+        }
+      });
+    }
+
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>

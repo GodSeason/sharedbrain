@@ -1,0 +1,16 @@
+version: 1
+name: SharedBrain
+root: .
+vault: .
+shared_repository: shared
+projects_directory: projects
+storage_driver: file
+sync_interval_seconds: 60
+default_budget:
+  per_run_usd: 10
+  per_project_day_usd: 50
+security:
+  default_scope: current_project
+  cross_project_requires_explicit_authorization: true
+  redact_secrets_before_persistence: true
+  production_critical_actions_require_approval: true

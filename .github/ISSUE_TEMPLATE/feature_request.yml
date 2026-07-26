@@ -1,0 +1,31 @@
+name: Feature request
+description: Propose a focused SharedBrain improvement.
+title: "[Proposal]: "
+labels: ["proposal"]
+body:
+  - type: textarea
+    id: pain
+    attributes:
+      label: User pain
+      description: What repeated problem should this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome
+      description: Describe the measurable result, not only the implementation.
+    validations:
+      required: true
+  - type: textarea
+    id: boundaries
+    attributes:
+      label: Data and trust boundaries
+      description: What can this read, send, change, or execute?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Acceptance evidence
+      description: What test, metric, or visible behavior would prove completion?

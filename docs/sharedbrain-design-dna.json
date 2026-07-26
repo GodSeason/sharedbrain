@@ -1,0 +1,220 @@
+{
+  "meta": {
+    "name": "SharedBrain Live",
+    "description": "Aplicativo Windows local-first para memória, economia de contexto e rede distribuída visível.",
+    "source_references": ["Windows 11 Fluent", "Mica", "mapas de rede radiais", "SaaS comercial de IA"],
+    "created_at": "2026-06-24"
+  },
+  "design_system": {
+    "color": {
+      "palette_type": "analogous",
+      "primary": { "hex": "#48A8FF", "role": "estado ativo, conexões e ações principais" },
+      "secondary": { "hex": "#755BF2", "role": "núcleo, profundidade e inteligência" },
+      "accent": { "hex": "#3AB570", "role": "sucesso e verificação" },
+      "neutral": {
+        "scale": ["#FFFFFF", "#F7F8FA", "#E7E9ED", "#858B95", "#32363D", "#17191D"],
+        "usage": "superfícies Fluent, texto e estados inativos"
+      },
+      "semantic": {
+        "success": "#3AB570",
+        "warning": "#F2B544",
+        "error": "#D94A4A",
+        "info": "#48A8FF"
+      },
+      "surface": {
+        "background": "Mica do sistema",
+        "card": "CardBackgroundFillColorDefaultBrush",
+        "elevated": "LayerFillColorDefaultBrush"
+      },
+      "contrast_strategy": "alto contraste de texto com camadas suaves e cor reservada para estado"
+    },
+    "typography": {
+      "type_scale": {
+        "display": { "size": "42px", "weight": "600", "line_height": "48px", "tracking": "0" },
+        "heading_1": { "size": "34px", "weight": "600", "line_height": "40px", "tracking": "0" },
+        "heading_2": { "size": "20px", "weight": "600", "line_height": "28px", "tracking": "0" },
+        "heading_3": { "size": "17px", "weight": "600", "line_height": "24px", "tracking": "0" },
+        "body": { "size": "14px", "weight": "400", "line_height": "21px", "tracking": "0" },
+        "body_small": { "size": "12px", "weight": "400", "line_height": "18px", "tracking": "0" },
+        "caption": { "size": "11px", "weight": "400", "line_height": "16px", "tracking": "0" },
+        "overline": { "size": "11px", "weight": "600", "line_height": "16px", "tracking": "110" }
+      },
+      "font_families": {
+        "heading": "Segoe UI Variable Display",
+        "body": "Segoe UI Variable Text",
+        "mono": "Cascadia Mono"
+      },
+      "font_style_notes": "sans humanista nativa do Windows, comercial e acessível"
+    },
+    "spacing": {
+      "base_unit": "4px",
+      "scale": ["4px", "8px", "12px", "16px", "22px", "30px", "34px", "52px"],
+      "content_density": "comfortable",
+      "section_rhythm": "22–24px entre blocos e 34px de margem principal"
+    },
+    "layout": {
+      "grid_system": "Fluent responsivo com Grid e StackPanel",
+      "max_content_width": "1220px",
+      "columns": "hero 0.78/1.22, métricas em quatro colunas, detalhes em duas",
+      "gutter": "14–26px",
+      "breakpoints": ["wide >= 1100", "medium 760–1099", "narrow < 760"],
+      "alignment_tendency": "grade estrita com foco radial no mapa"
+    },
+    "shape": {
+      "border_radius": { "small": "6px", "medium": "8px", "large": "12px", "pill": "999px" },
+      "border_usage": "stroke de 1px somente em cartões e superfícies",
+      "divider_style": "1px com recurso de tema"
+    },
+    "elevation": {
+      "shadow_style": "materiais do sistema sem sombras decorativas pesadas",
+      "levels": { "low": "card surface", "medium": "flyout acrylic", "high": "ContentDialog" },
+      "depth_cues": "Mica, cor, sobreposição e anéis orbitais"
+    },
+    "iconography": {
+      "style": "Fluent glyphs lineares",
+      "stroke_weight": "regular",
+      "size_scale": ["14px", "18px", "36px"],
+      "preferred_set": "Segoe Fluent Icons"
+    },
+    "motion": {
+      "easing": "SineEase EaseInOut",
+      "duration_scale": { "micro": "120ms", "normal": "300ms", "macro": "1.8–2.8s" },
+      "entrance_pattern": "estado aparece após sincronização",
+      "exit_pattern": "fade nativo",
+      "philosophy": "movimento funcional; órbitas e pacotes apenas quando ativo"
+    },
+    "components": {
+      "button_style": "AccentButton para ação principal e botão neutro para secundária",
+      "input_style": "controles WinUI nativos",
+      "card_style": "cartões Fluent com raio 12 e stroke suave",
+      "navigation_pattern": "NavigationView lateral com início, rede, campanhas, compute, Proof of Useful Work, memória e atividade",
+      "modal_style": "ContentDialog nativo para decisões",
+      "list_style": "ListView virtualizado com linhas limpas",
+      "component_notes": "o mapa é o único componente visual customizado"
+    }
+  },
+  "design_style": {
+    "aesthetic": {
+      "mood": ["calmo", "inteligente", "confiável", "vivo"],
+      "visual_metaphor": "um cérebro central formando uma constelação de computadores",
+      "era_influence": "Windows 11 e IA local contemporânea",
+      "genre": "SaaS de IA nativo para desktop",
+      "personality_traits": ["transparente", "preciso", "acolhedor", "controlável"],
+      "adjectives": ["radial", "luminoso", "limpo", "auditável"]
+    },
+    "visual_language": {
+      "complexity": "moderate",
+      "ornamentation": "acentos orbitais sutis",
+      "whitespace_usage": "generoso",
+      "visual_weight_distribution": "texto comercial à esquerda e núcleo visual à direita",
+      "focal_strategy": "núcleo radial único",
+      "contrast_level": "alto para conteúdo, suave para decoração",
+      "texture_usage": "Mica e linhas translúcidas"
+    },
+    "composition": {
+      "hierarchy_method": "escala tipográfica e isolamento espacial",
+      "balance_type": "assimétrico no hero e radial no mapa",
+      "flow_direction": "ativar, observar, medir, explorar",
+      "grouping_strategy": "métricas, memória e rede em blocos claros",
+      "negative_space_role": "reforça confiança e reduz carga cognitiva"
+    },
+    "imagery": {
+      "photo_treatment": "nenhuma fotografia",
+      "illustration_style": "visualização vetorial gerada por controles nativos",
+      "graphic_elements": "órbitas, pontos, linhas tracejadas e pulsos",
+      "pattern_usage": "constelação radial",
+      "image_shape": "círculos e elipses"
+    },
+    "interaction_feel": {
+      "feedback_style": "status explícito e atividade auditável",
+      "hover_behavior": "padrão WinUI",
+      "transition_personality": "smooth glide",
+      "loading_style": "ProgressRing e texto descritivo",
+      "microinteraction_density": "moderada somente no mapa ativo"
+    },
+    "brand_voice_in_ui": {
+      "tone": "direto, humano e transparente",
+      "formality": "profissional acessível",
+      "cta_style": "convite direto: Ativar, Atualizar, Permitir",
+      "empty_state_approach": "explica o benefício e o próximo passo",
+      "error_tone": "objetivo e acionável"
+    }
+  },
+  "visual_effects": {
+    "overview": {
+      "effect_intensity": "moderate-data-depth",
+      "performance_tier": "lightweight",
+      "fallback_strategy": "desativar animações quando o Windows reduz movimento",
+      "primary_technology": "WinUI Canvas, Storyboard e formas vetoriais"
+    },
+    "background_effects": {
+      "type": "none",
+      "description": "Mica do sistema substitui fundos generativos",
+      "technology": "Windows SystemBackdrop",
+      "params": { "color_palette": ["#48A8FF", "#755BF2"], "speed": "0", "density": "0", "opacity": "system", "blend_mode": "normal" }
+    },
+    "particle_systems": {
+      "enabled": true,
+      "type": "connected-nodes",
+      "description": "Pacotes de trabalho percorrem linhas entre núcleo e computadores",
+      "technology": "WinUI Canvas",
+      "params": { "count": "1 por nó", "shape": "círculo", "size_range": "7px", "movement_pattern": "núcleo para nó", "color_behavior": "azul ativo", "interaction": "none", "spawn_area": "núcleo" }
+    },
+    "3d_elements": {
+      "enabled": true,
+      "type": "projected-data-network",
+      "description": "projeção em profundidade com planos elípticos, blocos de demanda, núcleo, nós, jobs e recibos",
+      "technology": "WinUI Canvas, CompositeTransform e ordenação Z",
+      "params": { "renderer": "retained native XAML", "lighting": "semantic color depth", "camera": "fixed isometric projection", "materials": "Fluent translucent surfaces", "geometry": "elliptical planes, blocks, links and receipt diamonds", "post_processing": ["opacity depth", "perspective skew"], "interaction_model": "informational with live refresh" }
+    },
+    "shader_effects": {
+      "enabled": false,
+      "type": "none",
+      "description": "sem shaders para manter baixo custo",
+      "technology": "none",
+      "params": { "uniforms": {}, "vertex_manipulation": "none", "fragment_output": "none", "noise_type": "none", "distortion": "none" }
+    },
+    "scroll_effects": {
+      "parallax": { "enabled": false, "layers": "0", "depth_range": "0", "speed_curve": "none" },
+      "scroll_triggered_animations": { "enabled": false, "trigger_points": [], "animation_type": "none", "scrub_behavior": "none" },
+      "scroll_morphing": { "enabled": false, "description": "none" }
+    },
+    "text_effects": {
+      "type": "none",
+      "description": "tipografia permanece estável e legível",
+      "technology": "WinUI",
+      "params": { "split_strategy": "none", "animation_per_unit": "none", "stagger": "0", "effect_style": "none" }
+    },
+    "cursor_effects": {
+      "enabled": false,
+      "type": "none",
+      "description": "cursor padrão do Windows",
+      "params": { "shape": "system", "size": "system", "blend_mode": "normal", "trail": "none", "interaction_zone": "none" }
+    },
+    "image_effects": {
+      "type": "none",
+      "description": "sem imagens rasterizadas",
+      "technology": "none",
+      "params": { "filter_pipeline": [], "hover_transform": "none", "reveal_animation": "none", "distortion_type": "none" }
+    },
+    "glassmorphism_neumorphism": {
+      "enabled": true,
+      "style": "frosted-layers",
+      "params": { "blur_radius": "system Mica", "transparency": "system", "border_treatment": "1px theme stroke", "shadow_type": "system", "light_source_angle": "system" }
+    },
+    "canvas_drawings": {
+      "enabled": true,
+      "type": "data-visualization",
+      "description": "rede projetada em profundidade com núcleo, nós, campanhas, jobs, pacotes e recibos",
+      "technology": "WinUI Canvas",
+      "params": { "draw_method": "Ellipse, Line, Polygon, Border, FontIcon", "animation_loop": "Storyboard", "color_scheme": "azul-violeta-verde", "responsiveness": "SizeChanged redraw", "interaction": "informacional" }
+    },
+    "svg_animations": {
+      "enabled": false,
+      "type": "none",
+      "description": "formas WinUI substituem SVG",
+      "params": { "animation_method": "none", "path_morphing": "none", "stroke_animation": "none", "filter_effects": "none" }
+    },
+    "composite_notes": "Anéis orbitais, pulso do núcleo e pacotes de dados são desativados quando UISettings.AnimationsEnabled é falso. O desenho redimensiona com o contêiner e não usa GPU pesada."
+  }
+}

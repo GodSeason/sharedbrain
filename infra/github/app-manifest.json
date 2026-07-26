@@ -1,0 +1,28 @@
+{
+  "name": "SharedBrain",
+  "url": "https://brain.example.com",
+  "hook_attributes": {
+    "url": "https://brain.example.com/api/github/webhook",
+    "active": true
+  },
+  "redirect_url": "https://brain.example.com/api/github/callback",
+  "callback_urls": ["https://brain.example.com/auth/github/callback"],
+  "public": false,
+  "default_permissions": {
+    "contents": "write",
+    "metadata": "read",
+    "pull_requests": "write",
+    "checks": "read",
+    "actions": "read",
+    "deployments": "write"
+  },
+  "default_events": [
+    "push",
+    "pull_request",
+    "check_run",
+    "workflow_run",
+    "deployment",
+    "deployment_status"
+  ]
+}
+

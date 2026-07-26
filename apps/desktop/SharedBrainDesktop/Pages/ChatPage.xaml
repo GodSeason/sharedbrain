@@ -1,0 +1,407 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="SharedBrainDesktop.Pages.ChatPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Page.Resources>
+        <Style x:Key="ChatIconButtonStyle" TargetType="Button">
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="44" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style x:Key="ChatGhostButtonStyle" TargetType="Button">
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="18" />
+        </Style>
+        <Style x:Key="ChatActionRowButtonStyle" TargetType="Button">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Padding" Value="10" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="12" />
+        </Style>
+    </Page.Resources>
+
+    <Grid Margin="34,22,34,28" RowSpacing="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid MaxWidth="980" HorizontalAlignment="Center">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="2">
+                <TextBlock
+                    FontSize="18"
+                    FontWeight="SemiBold"
+                    Text="SharedBrain Chat" />
+                <TextBlock
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Text="{Binding ChatUnavailableLabel}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+            <Button
+                Grid.Column="1"
+                Margin="0,0,8,0"
+                Click="NewChat_Click"
+                Content="Novo chat" />
+            <Button
+                Grid.Column="2"
+                Click="OpenModels_Click"
+                Content="Modelos" />
+        </Grid>
+
+        <Grid Grid.Row="1" MaxWidth="980" HorizontalAlignment="Center">
+            <ListView
+                x:Name="MessagesList"
+                ItemsSource="{Binding ChatMessages}"
+                SelectionMode="None"
+                Visibility="{Binding HasChatMessages, Converter={StaticResource BoolToVisibility}}">
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Margin" Value="0" />
+                        <Setter Property="Background" Value="Transparent" />
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="0,0,0,26" HorizontalAlignment="Stretch">
+                            <Border
+                                MaxWidth="620"
+                                Padding="16,12"
+                                HorizontalAlignment="Right"
+                                Background="{ThemeResource LayerFillColorAltBrush}"
+                                CornerRadius="24"
+                                Visibility="{Binding IsAssistant, Converter={StaticResource InverseBoolToVisibility}}">
+                                <TextBlock
+                                    FontSize="15"
+                                    Text="{Binding Content}"
+                                    TextWrapping="WrapWholeWords" />
+                            </Border>
+
+                            <StackPanel
+                                MaxWidth="760"
+                                HorizontalAlignment="Left"
+                                Spacing="10"
+                                Visibility="{Binding IsAssistant, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Text="{Binding ThinkingLabel}" />
+                                <TextBlock
+                                    FontSize="16"
+                                    LineHeight="24"
+                                    Text="{Binding Content}"
+                                    TextWrapping="WrapWholeWords" />
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <TextBlock
+                                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                        Text="Copiar" />
+                                    <TextBlock
+                                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                        Text="Útil" />
+                                    <TextBlock
+                                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                        Text="Regerar" />
+                                    <TextBlock
+                                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                        Text="{Binding MetaLabel}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+
+            <StackPanel
+                MaxWidth="820"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Spacing="18"
+                Visibility="{Binding IsChatEmpty, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    FontSize="28"
+                    FontWeight="SemiBold"
+                    Text="{Binding ChatEmptyHeadline}"
+                    TextAlignment="Center"
+                    TextWrapping="Wrap" />
+                <TextBlock
+                    MaxWidth="640"
+                    HorizontalAlignment="Center"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Text="{Binding ChatEmptySubtitle}"
+                    TextAlignment="Center"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </Grid>
+
+        <StackPanel Grid.Row="2" MaxWidth="980" HorizontalAlignment="Center" Spacing="12">
+            <Border
+                MinWidth="720"
+                Padding="8"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="32">
+                <Grid ColumnSpacing="4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Button Style="{StaticResource ChatIconButtonStyle}">
+                        <Button.Flyout>
+                            <Flyout Placement="TopEdgeAlignedLeft">
+                                <StackPanel Width="560" Spacing="10">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock
+                                            FontSize="18"
+                                            FontWeight="SemiBold"
+                                            Text="Adicionar ao SharedBrain" />
+                                        <TextBlock
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Text="Traga contexto, memória e trabalho útil para esta conversa."
+                                            TextWrapping="Wrap" />
+                                    </StackPanel>
+
+                                    <Button
+                                        Click="AttachAuthorizedFile_Click"
+                                        Style="{StaticResource ChatActionRowButtonStyle}">
+                                        <Grid ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="32" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <FontIcon
+                                                FontSize="18"
+                                                Foreground="{StaticResource BrandBlueBrush}"
+                                                Glyph="&#xE8A5;" />
+                                            <StackPanel Grid.Column="1" Spacing="2">
+                                                <TextBlock FontWeight="SemiBold" Text="Anexar fonte autorizada" />
+                                                <TextBlock
+                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                    Text="Anexa documentos, notas, imagens e exports autorizados como memória auditável."
+                                                    TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Button>
+
+                                    <Button
+                                        Click="QuickMemory_Click"
+                                        Style="{StaticResource ChatActionRowButtonStyle}">
+                                        <Grid ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="32" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <FontIcon
+                                                FontSize="18"
+                                                Foreground="{StaticResource BrandVioletBrush}"
+                                                Glyph="&#xE8F1;" />
+                                            <StackPanel Grid.Column="1" Spacing="2">
+                                                <TextBlock FontWeight="SemiBold" Text="Puxar memória do projeto" />
+                                                <TextBlock
+                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                    Text="Prepara um prompt para resumir decisões, contexto e próximos passos."
+                                                    TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Button>
+
+                                    <Button
+                                        Click="CreateCampaignPrompt_Click"
+                                        Style="{StaticResource ChatActionRowButtonStyle}">
+                                        <Grid ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="32" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <FontIcon
+                                                FontSize="18"
+                                                Foreground="{StaticResource BrandBlueBrush}"
+                                                Glyph="&#xE768;" />
+                                            <StackPanel Grid.Column="1" Spacing="2">
+                                                <TextBlock FontWeight="SemiBold" Text="Criar campanha UniBrain" />
+                                                <TextBlock
+                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                    Text="Transforma a conversa em trabalho longo com especialistas e QA."
+                                                    TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Button>
+
+                                    <Button
+                                        Click="OpenUniBrain_Click"
+                                        Style="{StaticResource ChatActionRowButtonStyle}">
+                                        <Grid ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="32" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <FontIcon
+                                                FontSize="18"
+                                                Foreground="{StaticResource BrandVioletBrush}"
+                                                Glyph="&#xE707;" />
+                                            <StackPanel Grid.Column="1" Spacing="2">
+                                                <TextBlock FontWeight="SemiBold" Text="Abrir UniBrain" />
+                                                <TextBlock
+                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                    Text="Veja contexto, blocos, agentes, jobs e recibos em tempo real."
+                                                    TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Button>
+
+                                    <Button
+                                        Click="OpenModelsFromFlyout_Click"
+                                        Style="{StaticResource ChatActionRowButtonStyle}">
+                                        <Grid ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="32" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <FontIcon
+                                                FontSize="18"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Glyph="&#xE756;" />
+                                            <StackPanel Grid.Column="1" Spacing="2">
+                                                <TextBlock FontWeight="SemiBold" Text="Conectar modelo" />
+                                                <TextBlock
+                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                    Text="Escolha MOE Auto, Qwen, GLM, DeepSeek, modelo local ou endpoint compatível."
+                                                    TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Button>
+
+                                    <Button
+                                        Click="OpenMemory_Click"
+                                        Style="{StaticResource ChatActionRowButtonStyle}">
+                                        <Grid ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="32" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <FontIcon
+                                                FontSize="18"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Glyph="&#xE8D2;" />
+                                            <StackPanel Grid.Column="1" Spacing="2">
+                                                <TextBlock FontWeight="SemiBold" Text="Fontes e memória" />
+                                                <TextBlock
+                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                    Text="Revise o que está autorizado, usado e protegido pelo SharedBrain."
+                                                    TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Button>
+
+                                    <TextBlock
+                                        Margin="10,2,10,0"
+                                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                        Text="O SharedBrain nunca envia arquivos, segredos ou fontes novas sem ação explícita sua."
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                        <FontIcon FontSize="18" Glyph="&#xE710;" />
+                    </Button>
+
+                    <TextBox
+                        Grid.Column="1"
+                        AcceptsReturn="True"
+                        Background="Transparent"
+                        BorderBrush="Transparent"
+                        BorderThickness="0"
+                        IsEnabled="{Binding CanUseChat}"
+                        MinHeight="44"
+                        Padding="8,10"
+                        PlaceholderText="Pergunte alguma coisa"
+                        Text="{Binding ChatInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        TextWrapping="Wrap" />
+
+                    <Button
+                        Grid.Column="2"
+                        Click="OpenModels_Click"
+                        Content="{Binding ChatComposerModeLabel}"
+                        Style="{StaticResource ChatGhostButtonStyle}" />
+                    <Button Grid.Column="3" Style="{StaticResource ChatIconButtonStyle}">
+                        <FontIcon FontSize="18" Glyph="&#xE720;" />
+                    </Button>
+                    <Button
+                        Grid.Column="4"
+                        Width="46"
+                        Height="46"
+                        MinWidth="0"
+                        Padding="0"
+                        Background="{StaticResource BrandVioletBrush}"
+                        BorderBrush="{StaticResource BrandVioletBrush}"
+                        Click="Send_Click"
+                        Foreground="White"
+                        IsEnabled="{Binding CanSendChat}">
+                        <FontIcon FontSize="18" Glyph="&#xE724;" />
+                    </Button>
+                </Grid>
+            </Border>
+
+            <StackPanel
+                HorizontalAlignment="Center"
+                Orientation="Horizontal"
+                Spacing="10"
+                Visibility="{Binding IsChatEmpty, Converter={StaticResource BoolToVisibility}}">
+                <Button
+                    Click="QuickMemory_Click"
+                    Content="Contexto do projeto"
+                    Style="{StaticResource ChatGhostButtonStyle}" />
+                <Button
+                    Click="QuickPlan_Click"
+                    Content="Planejar entrega"
+                    Style="{StaticResource ChatGhostButtonStyle}" />
+                <Button
+                    Click="QuickMining_Click"
+                    Content="Jobs úteis"
+                    Style="{StaticResource ChatGhostButtonStyle}" />
+            </StackPanel>
+
+            <TextBlock
+                HorizontalAlignment="Center"
+                Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                Text="{Binding ChatStatusLabel}"
+                TextAlignment="Center"
+                TextWrapping="Wrap" />
+            <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="10">
+                <TextBlock
+                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                    Text="{Binding ChatContextLabel}" />
+                <TextBlock
+                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                    Text="·" />
+                <TextBlock
+                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                    Text="{Binding ChatCampaignLabel}" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</Page>

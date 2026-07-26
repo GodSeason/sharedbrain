@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="SharedBrainDesktop.Pages.OverviewPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:SharedBrainDesktop.Controls">
+
+    <ScrollViewer>
+        <StackPanel MaxWidth="1220" Margin="34,30,34,52" Spacing="24">
+            <InfoBar
+                IsClosable="False"
+                IsOpen="{Binding HasError}"
+                Message="{Binding ErrorMessage}"
+                Severity="Error"
+                Title="O SharedBrain precisa da sua atenção" />
+
+            <Grid ColumnSpacing="28">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="0.72*" />
+                    <ColumnDefinition Width="1.28*" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel VerticalAlignment="Center" Spacing="18">
+                    <TextBlock Style="{StaticResource EyebrowStyle}" Text="SHAREDBRAIN WORKER" />
+                    <TextBlock Style="{StaticResource HeroTitleStyle}" Text="{Binding CoreHeadline}" />
+                    <TextBlock
+                        MaxWidth="520"
+                        FontSize="17"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Text="{Binding CoreDescription}"
+                        TextWrapping="Wrap" />
+
+                    <StackPanel
+                        Spacing="12"
+                        Visibility="{Binding CanShowSetupChoices, Converter={StaticResource BoolToVisibility}}">
+                        <Button
+                            HorizontalAlignment="Left"
+                            Padding="24,12"
+                            Click="Activate_Click"
+                            Content="{Binding ActivationActionLabel}"
+                            Style="{StaticResource AccentButtonStyle}"
+                            AutomationProperties.Name="Ativar SharedBrain neste PC" />
+                        <TextBlock
+                            MaxWidth="520"
+                            FontSize="12"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Text="Você ativa contexto local, memória auditável e mineração de jobs úteis. O núcleo cloud coordena; este PC executa apenas dentro dos limites autorizados."
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <StackPanel
+                        Orientation="Horizontal"
+                        Spacing="10"
+                        Visibility="{Binding IsActivated, Converter={StaticResource BoolToVisibility}}">
+                        <Button
+                            Padding="20,10"
+                            Click="Sync_Click"
+                            Content="Atualizar contexto"
+                            Style="{StaticResource AccentButtonStyle}" />
+                        <Button
+                            Padding="20,10"
+                            Click="OpenNetwork_Click"
+                            Content="Ver mineração" />
+                    </StackPanel>
+
+                    <StackPanel
+                        Spacing="10"
+                        Visibility="{Binding IsWorkerConnected, Converter={StaticResource BoolToVisibility}}">
+                        <InfoBar
+                            IsClosable="False"
+                            IsOpen="True"
+                            Message="{Binding WorkerConnectionLabel}"
+                            Severity="Success"
+                            Title="Worker ativo" />
+                        <Button
+                            HorizontalAlignment="Left"
+                            Click="StopNodeConnection_Click"
+                            Content="Pausar worker" />
+                    </StackPanel>
+
+                    <Border Style="{StaticResource CardBorderStyle}">
+                        <StackPanel Spacing="10">
+                            <TextBlock FontWeight="SemiBold" Text="{Binding CloudFlowLabel}" />
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Text="{Binding PrivacyProtectedLabel}"
+                                TextWrapping="Wrap" />
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Text="{Binding SbrGateLabel}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <Border Grid.Column="1" Padding="8" Style="{StaticResource CardBorderStyle}">
+                    <Grid>
+                        <controls:BrainNetworkControl x:Name="BrainMap" MinHeight="520" />
+                        <Border
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Top"
+                            Margin="14"
+                            Padding="10,6"
+                            Background="{ThemeResource LayerFillColorDefaultBrush}"
+                            CornerRadius="8">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Ellipse Width="8" Height="8" Fill="{StaticResource BrandBlueBrush}" />
+                                <TextBlock FontSize="12" Text="{Binding ConnectionLabel}" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <Grid
+                ColumnSpacing="14"
+                Visibility="{Binding IsActivated, Converter={StaticResource BoolToVisibility}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource MetricCardStyle}">
+                    <StackPanel Spacing="6">
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Contexto reaproveitado" />
+                        <TextBlock FontSize="22" FontWeight="SemiBold" Text="{Binding ContextReuseLabel}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource MetricCardStyle}">
+                    <StackPanel Spacing="6">
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Jobs aceitos" />
+                        <TextBlock FontSize="22" FontWeight="SemiBold" Text="{Binding JobsAcceptedLabel}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource MetricCardStyle}">
+                    <StackPanel Spacing="6">
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Tempo/custo evitado" />
+                        <TextBlock FontSize="22" FontWeight="SemiBold" Text="{Binding AvoidedTimeCostLabel}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="3" Style="{StaticResource MetricCardStyle}">
+                    <StackPanel Spacing="6">
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Privacidade" />
+                        <TextBlock FontSize="22" FontWeight="SemiBold" Text="Local-first" />
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="sem segredos na telemetria" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Grid
+                ColumnSpacing="18"
+                Visibility="{Binding IsActivated, Converter={StaticResource BoolToVisibility}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.1*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource CardBorderStyle}">
+                    <StackPanel Spacing="12">
+                        <TextBlock Style="{StaticResource SectionTitleStyle}" Text="O que está sendo usado" />
+                        <ListView MaxHeight="280" ItemsSource="{Binding MemoryUnits}" SelectionMode="None">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Padding="10,8" ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="110" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock FontWeight="SemiBold" Text="{Binding KindLabel}" />
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Text="{Binding Content}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource CardBorderStyle}">
+                    <StackPanel Spacing="14">
+                        <TextBlock Style="{StaticResource SectionTitleStyle}" Text="O que acontece ao vivo" />
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Foreground="{StaticResource BrandBlueBrush}" Glyph="&#xE8A5;" />
+                            <TextBlock Text="ContextPack reduz repetição antes da tarefa." TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Foreground="{StaticResource BrandVioletBrush}" Glyph="&#xE950;" />
+                            <TextBlock Text="UniBrain mostra app, contexto, bloco, agente e verificação." TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <FontIcon Foreground="{ThemeResource SystemFillColorSuccessBrush}" Glyph="&#xE73E;" />
+                            <TextBlock Text="O worker minera jobs úteis e recebe SBR apenas quando o recibo é aceito." TextWrapping="Wrap" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

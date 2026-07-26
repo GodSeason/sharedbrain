@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Application
+    x:Class="SharedBrain.Mobile.App"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    <Application.Resources>
+        <Color x:Key="BrandBlue">#48A8FF</Color>
+        <Color x:Key="BrandViolet">#755BF2</Color>
+        <Color x:Key="Surface">#10131A</Color>
+        <Style TargetType="Button">
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="18,12" />
+        </Style>
+    </Application.Resources>
+</Application>

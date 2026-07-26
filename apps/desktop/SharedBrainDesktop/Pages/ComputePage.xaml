@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="SharedBrainDesktop.Pages.ComputePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer>
+        <StackPanel MaxWidth="1180" Margin="34,30,34,52" Spacing="22">
+            <StackPanel Spacing="6">
+                <TextBlock Style="{StaticResource PageTitleStyle}" Text="Recursos" />
+                <TextBlock
+                    Style="{StaticResource PageSubtitleStyle}"
+                    Text="Defina quanto deste PC o SharedBrain pode usar para minerar jobs úteis. O scheduler rejeita tarefas acima desses limites." />
+            </StackPanel>
+
+            <Grid ColumnSpacing="14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource MetricCardStyle}">
+                    <StackPanel Spacing="6">
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Jobs" />
+                        <TextBlock Style="{StaticResource MetricValueStyle}" Text="{Binding Metrics.Jobs}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource MetricCardStyle}">
+                    <StackPanel Spacing="6">
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Aceitos" />
+                        <TextBlock Style="{StaticResource MetricValueStyle}" Text="{Binding Metrics.AcceptedReceipts}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource MetricCardStyle}">
+                    <StackPanel Spacing="6">
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Rejeitados" />
+                        <TextBlock Style="{StaticResource MetricValueStyle}" Text="{Binding Metrics.RejectedReceipts}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <StackPanel Spacing="12">
+                <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Limites deste worker" />
+                <ListView ItemsSource="{Binding ComputeNodes}" SelectionMode="None">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0,0,0,12" Style="{StaticResource CardBorderStyle}">
+                                <Grid ColumnSpacing="22" RowSpacing="16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="280" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="150" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <StackPanel Spacing="4">
+                                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{Binding CapacityLabel}" />
+                                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{Binding LimitLabel}" />
+                                    </StackPanel>
+
+                                    <ComboBox
+                                        Grid.Column="2"
+                                        Header="Modo"
+                                        SelectedValue="{Binding ResourceMode, Mode=TwoWay}"
+                                        SelectedValuePath="Tag">
+                                        <ComboBoxItem Content="Silencioso" Tag="silent" />
+                                        <ComboBoxItem Content="Equilibrado" Tag="balanced" />
+                                        <ComboBoxItem Content="Máximo" Tag="maximum" />
+                                    </ComboBox>
+
+                                    <TextBlock Grid.Row="1" Text="CPU" />
+                                    <Slider
+                                        Grid.Row="1"
+                                        Grid.Column="1"
+                                        Minimum="1"
+                                        Maximum="{Binding CpuCores}"
+                                        StepFrequency="1"
+                                        Value="{Binding MaxCpuCores, Mode=TwoWay}" />
+                                    <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding EffectiveMaxCpu}" />
+
+                                    <TextBlock Grid.Row="2" Text="GPU" />
+                                    <Slider
+                                        Grid.Row="2"
+                                        Grid.Column="1"
+                                        Minimum="0"
+                                        Maximum="{Binding GpuUnits}"
+                                        StepFrequency="1"
+                                        Value="{Binding MaxGpuUnits, Mode=TwoWay}" />
+                                    <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding EffectiveMaxGpu}" />
+
+                                    <TextBlock Grid.Row="3" Text="RAM" />
+                                    <Slider
+                                        Grid.Row="3"
+                                        Grid.Column="1"
+                                        Minimum="1"
+                                        Maximum="{Binding RamGb}"
+                                        StepFrequency="1"
+                                        Value="{Binding MaxRamGb, Mode=TwoWay}" />
+                                    <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding EffectiveMaxRam}" />
+
+                                    <TextBlock Grid.Row="4" Text="Temperatura máxima" />
+                                    <Slider
+                                        Grid.Row="4"
+                                        Grid.Column="1"
+                                        Minimum="45"
+                                        Maximum="100"
+                                        StepFrequency="1"
+                                        Value="{Binding MaximumTemperatureC, Mode=TwoWay}" />
+                                    <TextBlock Grid.Row="4" Grid.Column="2" Text="{Binding MaximumTemperatureC}" />
+
+                                    <TextBlock Grid.Row="5" Text="Bateria mínima" />
+                                    <Slider
+                                        Grid.Row="5"
+                                        Grid.Column="1"
+                                        Minimum="0"
+                                        Maximum="100"
+                                        StepFrequency="5"
+                                        Value="{Binding MinimumBatteryPercent, Mode=TwoWay}" />
+                                    <StackPanel Grid.Row="5" Grid.Column="2" Spacing="10">
+                                        <TextBlock Text="{Binding MinimumBatteryPercent}" />
+                                        <ToggleSwitch Header="{Binding ProcessingLabel}" IsOn="{Binding ProcessingEnabled, Mode=TwoWay}" />
+                                        <Button
+                                            HorizontalAlignment="Left"
+                                            Click="SavePolicy_Click"
+                                            CommandParameter="{Binding}"
+                                            Content="Salvar limites" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </StackPanel>
+
+            <Grid ColumnSpacing="18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.1*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="12">
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Recibos de trabalho" />
+                    <ListView MaxHeight="340" ItemsSource="{Binding WorkReceipts}" SelectionMode="None">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Padding="13,11" ColumnSpacing="14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="190" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock FontWeight="SemiBold" Text="{Binding StatusLabel}" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{Binding ScoreLabel}" />
+                                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{Binding VerificationLabel}" />
+                                    </StackPanel>
+                                    <TextBlock
+                                        Grid.Column="2"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Text="{Binding NodeId}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Spacing="12">
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Jobs recentes" />
+                    <ListView MaxHeight="340" ItemsSource="{Binding Jobs}" SelectionMode="None">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Padding="13,10" ColumnSpacing="14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="130" />
+                                        <ColumnDefinition Width="90" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock FontWeight="SemiBold" Text="{Binding StageLabel}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding JobClass}" />
+                                    <TextBlock Grid.Column="2" Text="{Binding StatusLabel}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

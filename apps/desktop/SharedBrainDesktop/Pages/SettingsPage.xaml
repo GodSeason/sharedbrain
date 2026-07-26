@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="SharedBrainDesktop.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer>
+        <StackPanel MaxWidth="920" Margin="34,30,34,52" Spacing="22">
+            <StackPanel Spacing="6">
+                <TextBlock x:Name="PageTitle" Style="{StaticResource PageTitleStyle}" Text="Configurações" />
+                <TextBlock
+                    x:Name="PageSubtitle"
+                    Style="{StaticResource PageSubtitleStyle}"
+                    Text="Personalize o idioma, a aparência e o controle deste computador." />
+            </StackPanel>
+
+            <Border Style="{StaticResource CardBorderStyle}">
+                <Grid ColumnSpacing="18">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="6">
+                        <TextBlock x:Name="StateTitle" Style="{StaticResource SectionTitleStyle}" Text="Estado do SharedBrain" />
+                        <TextBlock FontWeight="SemiBold" Text="{Binding ConnectionLabel}" />
+                        <TextBlock
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Text="{Binding WorkspaceLabel}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button
+                        x:Name="DeactivateButton"
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Click="Deactivate_Click"
+                        Content="Desativar"
+                        IsEnabled="{Binding IsActivated}" />
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Spacing="14">
+                    <TextBlock x:Name="AppearanceTitle" Style="{StaticResource SectionTitleStyle}" Text="Aparência e idioma" />
+                    <Grid ColumnSpacing="18" RowSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="8">
+                            <ComboBox
+                                x:Name="ThemePicker"
+                                MinWidth="260"
+                                HorizontalAlignment="Stretch"
+                                Header="Tema"
+                                SelectionChanged="ThemePicker_SelectionChanged"
+                                SelectedIndex="0">
+                                <ComboBoxItem x:Name="DarkThemeOption" Content="Escuro" Tag="dark" />
+                                <ComboBoxItem x:Name="LightThemeOption" Content="Claro" Tag="light" />
+                                <ComboBoxItem x:Name="SystemThemeOption" Content="Usar configuração do Windows" Tag="system" />
+                            </ComboBox>
+                            <TextBlock
+                                x:Name="ThemeNote"
+                                Style="{StaticResource PageSubtitleStyle}"
+                                Text="O tema escuro é o padrão em novas instalações." />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="8">
+                            <ComboBox
+                                x:Name="LanguagePicker"
+                                MinWidth="260"
+                                HorizontalAlignment="Stretch"
+                                Header="Idioma da interface"
+                                SelectionChanged="LanguagePicker_SelectionChanged"
+                                SelectedIndex="0">
+                                <ComboBoxItem Content="Português (Brasil)" Tag="pt-BR" />
+                                <ComboBoxItem Content="English (United States)" Tag="en-US" />
+                                <ComboBoxItem Content="Español (Latinoamérica)" Tag="es-419" />
+                                <ComboBoxItem x:Name="SystemLanguageOption" Content="Usar idioma do Windows" Tag="system" />
+                            </ComboBox>
+                            <TextBlock
+                                x:Name="LanguageNote"
+                                Style="{StaticResource PageSubtitleStyle}"
+                                Text="A interface muda imediatamente e a escolha fica salva neste computador." />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Spacing="12">
+                    <TextBlock x:Name="AuthorizedTitle" Style="{StaticResource SectionTitleStyle}" Text="O que está autorizado" />
+                    <CheckBox x:Name="MetricsAuthorization" IsChecked="True" IsEnabled="False" Content="Métricas básicas deste computador" />
+                    <CheckBox x:Name="WorkspaceAuthorization" IsChecked="True" IsEnabled="False" Content="Metadados e texto do workspace autorizado" />
+                    <CheckBox x:Name="ResourcesAuthorization" IsChecked="True" IsEnabled="False" Content="Recursos locais limitados a tarefas úteis conhecidas" />
+                    <CheckBox x:Name="BrowserAuthorization" IsChecked="False" IsEnabled="False" Content="Histórico do navegador" />
+                    <CheckBox x:Name="CredentialsAuthorization" IsChecked="False" IsEnabled="False" Content="Credenciais, cookies e chaves" />
+                    <CheckBox x:Name="FinancialAuthorization" IsChecked="False" IsEnabled="False" Content="Dados financeiros" />
+                </StackPanel>
+            </Border>
+
+            <InfoBar
+                x:Name="TransparencyInfo"
+                IsClosable="False"
+                IsOpen="True"
+                Message="Desativar interrompe novas sincronizações e revoga o consentimento atual. A memória já criada permanece local para auditoria e pode ser removida em uma etapa separada."
+                Severity="Informational"
+                Title="Controle e transparência" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

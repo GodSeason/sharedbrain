@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "SharedBrainDesktop (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "SharedBrainDesktop (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

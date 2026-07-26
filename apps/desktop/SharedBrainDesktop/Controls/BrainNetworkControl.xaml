@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="SharedBrainDesktop.Controls.BrainNetworkControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    MinHeight="360"
+    AutomationProperties.Name="Mapa de tarefas e blocos SharedBrain">
+
+    <Grid
+        x:Name="Surface"
+        Background="Transparent"
+        SizeChanged="Surface_SizeChanged">
+        <Canvas x:Name="NetworkCanvas" />
+        <StackPanel
+            x:Name="EmptyMessage"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Bottom"
+            Margin="24"
+            Spacing="3">
+            <TextBlock
+                HorizontalAlignment="Center"
+                FontWeight="SemiBold"
+                Text="O núcleo aparece aqui depois da ativação." />
+            <TextBlock
+                HorizontalAlignment="Center"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Text="Os computadores se encontram nas tarefas e blocos verificáveis; eles não se conectam diretamente."
+                TextWrapping="Wrap" />
+        </StackPanel>
+    </Grid>
+</UserControl>
